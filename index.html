@@ -4,246 +4,459 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#2447D8">
-<title>Retrouve — démo</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFC247">
+<title>Retrouve, démo</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
-:root { --encre:#14203A; --fond:#F3F5F9; --bleu:#2447D8; --ambre:#FFC247; --gris:#4E5A73; }
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin:0; background:#DDE2EE; color:var(--encre); font-family:Inter, system-ui, sans-serif; }
-h1, h2 { font-family:"Space Grotesk", Inter, sans-serif; margin:0; line-height:1.15; }
-h1 { font-size:30px; } h2 { font-size:19px; }
-p { margin:0; line-height:1.5; }
-button { font:600 16px Inter, system-ui, sans-serif; cursor:pointer; color:inherit; }
-button:focus-visible { outline:3px solid var(--ambre); outline-offset:2px; }
-
-.page { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:32px; padding:24px 16px 40px; }
-.telephone { position:relative; width:100%; max-width:390px; height:780px; display:flex; flex-direction:column; overflow:hidden; border:8px solid var(--encre); border-radius:44px; background:var(--fond); }
-.bandeau { flex:none; padding:10px 16px; background:var(--ambre); font-size:13px; font-weight:600; text-align:center; }
-.ecran { flex:1; min-height:0; display:flex; flex-direction:column; gap:16px; padding:22px 22px 20px; overflow-y:auto; }
-.ecran > * { flex:none; }
-.camera { padding:0; gap:0; background:var(--encre); overflow:hidden; }
-.bas { margin-top:auto; }
-.marque { color:var(--bleu); font-weight:600; font-size:15px; }
-.discret { color:var(--gris); font-size:15px; }
-.badge { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:99px; background:#FFF0CC; color:#6B4700; font-size:12px; font-weight:600; }
-.badge::before { content:""; width:8px; height:8px; border-radius:50%; background:#B87A00; }
-
-.bouton { min-height:52px; padding:12px 16px; border:2px solid transparent; border-radius:16px; }
-.plein { background:var(--bleu); color:#fff; }
-.blanc { background:#fff; font-size:15px; }
-.contour { background:transparent; color:var(--bleu); border-color:var(--bleu); }
-.lien { background:transparent; color:var(--bleu); border:0; min-height:44px; }
-.retour { width:48px; height:48px; border:0; border-radius:16px; background:#fff; font-size:24px; }
-
-.carte { display:flex; flex-direction:column; gap:12px; padding:22px; border:0; border-radius:24px; background:var(--bleu); color:#fff; text-align:left; }
-.carte strong { font-family:"Space Grotesk", Inter, sans-serif; font-size:22px; }
-.carte span { font-weight:400; font-size:15px; line-height:1.5; }
-.objet { display:flex; align-items:center; gap:14px; padding:12px; border:0; border-radius:18px; background:#fff; text-align:left; }
-.objet i { width:52px; height:52px; flex:none; border-radius:14px; display:flex; align-items:center; justify-content:center; }
-.objet span { display:flex; flex-direction:column; gap:4px; }
-.objet small { color:var(--gris); font-weight:400; font-size:13px; }
-
-.apercu { height:240px; border-radius:24px; background:#FFF0CC; display:flex; align-items:center; justify-content:center; }
-.deux { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
-
-.vue { position:relative; flex:1; min-height:0; }
-.vue > svg.salon { position:absolute; inset:0; width:100%; height:100%; }
-.barre { position:absolute; left:16px; right:16px; top:16px; display:flex; gap:12px; }
-.barre .retour { background:var(--encre); color:#fff; }
-.pastille { flex:1; height:48px; border-radius:16px; background:var(--encre); color:#fff; font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:center; }
-.viseur { position:absolute; inset:24% 14%; border:3px solid #fff; border-radius:18px; }
-.viseur::after { content:""; position:absolute; left:8%; right:8%; height:3px; background:var(--ambre); animation:balayage 1.6s ease-in-out infinite alternate; }
-@keyframes balayage { from { top:8%; } to { top:92%; } }
-@media (prefers-reduced-motion: reduce) { .viseur::after { animation:none; top:50%; } }
-.panneau { flex:none; display:flex; flex-direction:column; gap:12px; padding:20px 22px; border-radius:28px 28px 0 0; background:#fff; }
-.panneau.sombre { background:var(--encre); color:#fff; }
-.panneau.sombre p { color:#C5CCE0; font-size:14px; }
-progress { width:100%; height:12px; accent-color:var(--ambre); }
-
-.installer { display:flex; flex-direction:column; gap:10px; }
-.avis { position:fixed; left:50%; transform:translateX(-50%); width:min(358px, calc(100% - 32px)); bottom:20px; z-index:2; padding:14px 16px; border-radius:16px; background:var(--encre); color:#fff; border:2px solid var(--ambre); font-size:14px; line-height:1.4; }
-
-.suivi { width:100%; max-width:390px; display:flex; flex-direction:column; gap:12px; }
-.suivi ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
-.suivi li { display:flex; flex-direction:column; gap:8px; padding:14px 16px; border-radius:16px; background:#fff; font-size:14px; font-weight:600; }
-.badge.prevu { background:#E3E9FF; color:#1A35A8; } .badge.prevu::before { background:#2447D8; }
-.badge.pret { background:#E2F1EA; color:#14573A; } .badge.pret::before { background:#1C7A50; }
-
-@media (max-width: 480px) {
-  .page { padding:0 0 32px; gap:24px; }
-  .telephone { max-width:none; height:100dvh; border:0; border-radius:0; }
-  .suivi { padding:0 16px; }
+:root {
+  --nuit:#141B3C; --encre:#14203A; --bleu:#2447D8; --bleu-fonce:#1A35A8; --lampe:#FFC247;
+  --papier:#F6F7FB; --trait:#CDD4E4; --gris:#4A556E;
 }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:#DDE2EE; color:var(--encre); font:400 16px/1.5 "Bricolage Grotesque", system-ui, sans-serif; }
+h1, h2, p, ul { margin:0; }
+h1, h2 { line-height:1.1; text-wrap:balance; font-weight:800; }
+h1 { font-size:2.125rem; letter-spacing:-.02em; }
+h1:focus { outline:none; }
+h2 { font-size:1.1875rem; }
+button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:3px solid var(--encre); outline-offset:3px; }
+.sombre :focus-visible, .sombre:focus-visible { outline-color:var(--lampe); }
+
+.page { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:40px; padding:24px 16px 40px; }
+.telephone { width:100%; max-width:390px; height:812px; display:flex; flex-direction:column; overflow:hidden; border-radius:36px; background:var(--papier); box-shadow:0 0 0 8px var(--encre); }
+
+/* Bandeau de test : visible sur tous les écrans */
+.bandeau { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:calc(8px + env(safe-area-inset-top)) 16px 8px; background:var(--lampe); font-size:.8125rem; font-weight:600; line-height:1.25; }
+.version { flex:none; padding:4px 10px; border-radius:6px; background:var(--encre); color:#fff; font-variant-numeric:tabular-nums; }
+
+.ecran { flex:1; min-height:0; display:flex; flex-direction:column; overflow-y:auto; }
+.ecran > * { flex:none; }
+.contenu { flex:1 0 auto; display:flex; flex-direction:column; gap:16px; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); }
+.bas { margin-top:auto; }
+.discret { color:var(--gris); }
+.note { display:flex; gap:8px; align-items:flex-start; font-size:.875rem; line-height:1.4; color:#6B4700; }
+.note::before { content:""; flex:none; width:10px; height:10px; margin-top:5px; border-radius:50%; background:#B87A00; }
+.sombre .note { color:#FFE3A3; } .sombre .note::before { background:var(--lampe); }
+
+.bouton { min-height:52px; padding:12px 18px; border:2px solid transparent; border-radius:14px; font-weight:600; transition:background-color .15s, transform .1s; }
+.bouton:active { transform:scale(.98); }
+.plein { background:var(--bleu); color:#fff; } .plein:hover { background:var(--bleu-fonce); }
+.contour { background:transparent; border-color:var(--encre); } .contour:hover { background:#E6EAF4; }
+.lampe { background:var(--lampe); color:var(--encre); } .lampe:hover { background:#FFD277; }
+.lien { min-height:44px; padding:8px; border:0; background:transparent; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.rond { flex:none; width:48px; height:48px; padding:0; border:0; border-radius:50%; display:grid; place-items:center; background:#E6EAF4; }
+.rond:hover { background:var(--trait); }
+.sombre .rond { background:#fff; color:var(--encre); } .sombre .rond:hover { background:#DDE2EE; }
+.deux { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+.pile { display:flex; flex-direction:column; gap:10px; }
+
+/* Accueil */
+.ouverture { position:relative; min-height:296px; padding:24px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:24px; background:var(--nuit); color:#fff; overflow:hidden; }
+.ouverture > svg { position:absolute; inset:0; width:100%; height:100%; }
+.ouverture > :not(svg) { position:relative; }
+.ouverture p { font-weight:600; }
+.ouverture h1 { margin-top:6px; max-width:8em; font-size:2.5rem; }
+.liste { list-style:none; padding:0; }
+.liste li + li { border-top:1px solid var(--trait); }
+.rangee { width:100%; min-height:64px; display:flex; align-items:center; gap:14px; padding:10px 0; border:0; background:transparent; text-align:left; }
+.rangee:hover strong { text-decoration:underline; text-underline-offset:3px; }
+.rangee > span { flex:1; min-width:0; display:flex; flex-direction:column; }
+.rangee small { font-size:.875rem; font-weight:400; color:var(--gris); }
+.rangee svg { flex:none; }
+
+/* Photo */
+.entete { display:flex; align-items:center; gap:14px; }
+.entete h1 { font-size:1.75rem; }
+.apercu { display:grid; place-items:center; height:210px; background:#FFE9B8; border-radius:6px; }
+.choix { border:0; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.choix legend { padding:0; margin-bottom:8px; font-weight:600; }
+.choix label { position:relative; display:grid; place-items:center; gap:4px; min-height:84px; padding:8px 4px; border:2px solid #7C88A3; border-radius:12px; background:#fff; font-size:.8125rem; font-weight:600; text-align:center; line-height:1.2; cursor:pointer; overflow-wrap:anywhere; }
+.choix input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+.choix label:has(:checked) { border-color:var(--bleu); background:#E8EDFF; box-shadow:inset 0 0 0 1px var(--bleu); }
+.choix label:has(:focus-visible) { outline:3px solid var(--encre); outline-offset:2px; }
+
+/* Recherche et résultat */
+.sombre { background:var(--nuit); color:#fff; }
+.vue { position:relative; flex:1 0 200px; min-height:200px; }
+[data-ecran=recherche] .vue { flex-basis:320px; }
+.vue > svg { position:absolute; inset:0; width:100%; height:100%; }
+#piece { touch-action:none; cursor:crosshair; user-select:none; -webkit-user-select:none; }
+#piece:focus-visible { outline-offset:-6px; }
+.vue > .rond { position:absolute; left:16px; top:16px; }
+.panneau { display:flex; flex-direction:column; gap:10px; padding:18px 20px calc(18px + env(safe-area-inset-bottom)); }
+.panneau h1 { font-size:1.625rem; }
+.indice { display:flex; justify-content:space-between; gap:12px; font-weight:600; }
+.jauge { height:10px; border-radius:5px; background:#35406E; overflow:hidden; }
+.jauge > div { height:100%; background:var(--lampe); transform:scaleX(0); transform-origin:left; transition:transform .15s; }
+.clair { background:var(--papier); color:var(--encre); }
+.sombre .clair .note { color:#6B4700; } .sombre .clair .note::before { background:#B87A00; }
+.sombre .clair :focus-visible { outline-color:var(--encre); }
+
+/* Avis « en cours de développement » */
+#avis { position:fixed; z-index:2; left:50%; top:calc(56px + env(safe-area-inset-top)); transform:translateX(-50%); width:min(358px, calc(100% - 32px)); }
+.message { display:flex; align-items:center; gap:8px; padding:12px 8px 12px 16px; border-radius:14px; background:var(--encre); color:#fff; border:2px solid var(--lampe); font-size:.9375rem; line-height:1.35; }
+.message > span { flex:1; }
+.message strong { display:block; color:var(--lampe); }
+.message button { flex:none; min-width:44px; min-height:44px; padding:0 10px; border:0; background:transparent; text-decoration:underline; text-underline-offset:3px; }
+.message :focus-visible { outline-color:var(--lampe); outline-offset:-2px; }
+
+.suivi { width:100%; max-width:390px; display:flex; flex-direction:column; gap:24px; }
+.suivi li { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:10px 0; }
+.suivi li + li { border-top:1px solid #B9C2D8; }
+.suivi li span:last-child { flex:none; max-width:45%; font-size:.875rem; font-weight:600; text-align:right; }
+.cours { color:#6B4700; } .pret { color:#14573A; } .prevu { color:var(--bleu-fonce); }
+
+@media (max-width:480px) {
+  .page { padding:0 0 32px; gap:28px; }
+  .telephone { max-width:none; height:100vh; height:100dvh; border-radius:0; box-shadow:none; }
+  .suivi { padding:0 20px; }
+}
+@media (min-width:481px) { #avis { top:auto; bottom:24px; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; scroll-behavior:auto !important; } }
 </style>
 </head>
 <body>
+
+<!-- Dessins partagés par tous les écrans -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cles" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="31" r="9"/><path d="m23 24 17-17M33 14l6 6M28 19l5 5"/></g></symbol>
+    <symbol id="casque" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 30v-5a16 16 0 0 1 32 0v5"/><rect x="5" y="28" width="9" height="14" rx="4" fill="currentColor"/><rect x="34" y="28" width="9" height="14" rx="4" fill="currentColor"/></g></symbol>
+    <symbol id="portefeuille" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="12" width="38" height="27" rx="5"/><path d="M5 20h38M31 29h5"/></g></symbol>
+    <symbol id="retour" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="suite" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="salon">
+      <rect x="-400" y="-300" width="1200" height="660" fill="#6E86B8"/>
+      <rect x="-400" y="360" width="1200" height="600" fill="#A9795A"/>
+      <rect x="232" y="84" width="124" height="138" fill="#E9EEF8"/><rect x="242" y="94" width="104" height="118" fill="#31406F"/><path d="M294 94v118M242 153h104" stroke="#E9EEF8" stroke-width="6"/>
+      <rect x="22" y="196" width="166" height="10" fill="#7A4E36"/>
+      <rect x="34" y="146" width="14" height="50" fill="#C8453B"/><rect x="50" y="154" width="12" height="42" fill="#F2D9A0"/><rect x="64" y="140" width="16" height="56" fill="#2F7A63"/>
+      <rect x="18" y="262" width="300" height="84" rx="26" fill="#37509C"/><rect x="4" y="318" width="330" height="74" rx="22" fill="#4663B8"/>
+      <rect x="62" y="276" width="86" height="64" rx="16" fill="#E58B5B"/>
+      <ellipse cx="226" cy="478" rx="190" ry="46" fill="#6B3F4F"/>
+      <path d="M204 416v66M348 416v66" stroke="#5E3B29" stroke-width="10"/><rect x="188" y="400" width="176" height="18" rx="4" fill="#7A4E36"/>
+      <path d="M356 360v-48M356 330c-22-4-26-24-24-34 18 4 26 18 24 34M356 320c18-4 24-22 22-34-16 4-24 18-22 34" fill="#2F7A63" stroke="#2F7A63" stroke-width="4"/><path d="M338 356h36l-5 30h-26z" fill="#C8453B"/>
+    </g>
+  </defs>
+</svg>
+
 <div class="page">
 
   <main class="telephone">
-    <div class="bandeau">Démo factice : rien n'est réellement détecté</div>
+    <div class="bandeau"><span>Démo fictive, rien n’est réellement détecté</span><span class="version" id="version"></span></div>
 
     <section class="ecran" data-ecran="accueil">
-      <div class="marque">Retrouve</div>
-      <h1>Qu'avez-vous perdu&nbsp;?</h1>
-      <button type="button" class="carte" data-aller="photo">
-        <strong>Chercher avec une photo</strong>
-        <span>Montrez l'objet en image, puis balayez la pièce avec la caméra.</span>
-      </button>
-      <h2>Mes objets</h2>
-      <span class="badge">Liste en cours de développement</span>
-      <button type="button" class="objet" data-aller="scan">
-        <i style="background:#FFF0CC"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14203A" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/></svg></i>
-        <span>Clés de la maison<small>Vu hier · Entrée (exemple)</small></span>
-      </button>
-      <button type="button" class="objet" data-avis="La recherche du casque n'est pas disponible dans la démo.">
-        <i style="background:#E3E9FF"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14203A" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></i>
-        <span>Casque audio<small>Vu lundi · Salon (exemple)</small></span>
-      </button>
-      <button type="button" class="bouton contour bas" data-aller="photo">Ajouter un objet</button>
-      <div class="installer">
-        <h2>Installer sur téléphone</h2>
-        <div class="deux">
-          <button type="button" class="bouton blanc" data-avis="L'application Android n'est pas encore disponible.">Android</button>
-          <button type="button" class="bouton blanc" data-avis="L'application iPhone n'est pas encore disponible.">iPhone</button>
+      <div class="ouverture sombre">
+        <svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><radialGradient id="faisceau" gradientUnits="userSpaceOnUse" cx="292" cy="196" r="104"><stop offset=".45" stop-color="#141B3C" stop-opacity="0"/><stop offset="1" stop-color="#141B3C" stop-opacity=".95"/></radialGradient></defs>
+          <g transform="translate(78 -118)"><use href="#salon"/><use href="#cles" x="192" y="288" width="52" height="52" color="#FFE9B8"/></g>
+          <rect x="-400" y="-300" width="1200" height="900" fill="url(#faisceau)"/>
+        </svg>
+        <div><p>Retrouve</p><h1 tabindex="-1">Qu’avez‑vous perdu&nbsp;?</h1></div>
+        <button type="button" class="bouton lampe" data-aller="photo">Chercher avec une photo</button>
+      </div>
+      <div class="contenu">
+        <h2>Mes objets</h2>
+        <ul class="liste" id="objets"></ul>
+        <p class="note">Vos propres objets : en cours de développement. Ceux-ci sont des exemples.</p>
+        <div class="pile bas">
+          <h2>Installer l’application</h2>
+          <div class="deux">
+            <button type="button" class="bouton contour" data-avis="L’application Android n’est pas encore disponible." aria-label="Installer sur Android">Android</button>
+            <button type="button" class="bouton contour" data-avis="L’application iPhone n’est pas encore disponible." aria-label="Installer sur iPhone">iPhone</button>
+          </div>
+          <button type="button" class="lien" data-suivi>Voir l’avancement du développement</button>
         </div>
       </div>
     </section>
 
     <section class="ecran" data-ecran="photo" hidden>
-      <button type="button" class="retour" data-aller="accueil" aria-label="Retour à l'accueil">‹</button>
-      <h1>Montrez-nous l'objet</h1>
-      <span class="badge">Photo et cadrage : en cours de développement</span>
-      <div class="apercu">
-        <svg width="190" height="190" viewBox="0 0 220 220" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Dessin d'exemple : une clé">
-          <path d="M20 52V28a8 8 0 0 1 8-8h24M168 20h24a8 8 0 0 1 8 8v24M200 168v24a8 8 0 0 1-8 8h-24M52 200H28a8 8 0 0 1-8-8v-24" stroke="#2447D8" stroke-width="5"/>
-          <circle cx="82" cy="136" r="34" stroke="#14203A" stroke-width="12"/><path d="M106 112 166 52M144 74l20 20M126 92l14 14" stroke="#14203A" stroke-width="12"/>
-        </svg>
-      </div>
-      <div class="deux">
-        <button type="button" class="bouton blanc" data-avis="La prise de photo arrive bientôt.">Prendre une photo</button>
-        <button type="button" class="bouton blanc" data-avis="L'ouverture de la galerie arrive bientôt.">Galerie</button>
-      </div>
-      <p class="discret">Objet d'exemple : <strong>Clés de la maison</strong></p>
-      <button type="button" class="bouton plein bas" data-aller="scan">Lancer la recherche</button>
-    </section>
-
-    <section class="ecran camera" data-ecran="scan" hidden>
-      <div class="vue">
-        <svg class="salon" viewBox="0 0 390 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dessin d'un salon">
-          <rect width="390" height="520" fill="#3A4663"/><rect y="370" width="390" height="150" fill="#5A4E48"/>
-          <rect x="220" y="80" width="120" height="130" rx="6" fill="#8893AE"/><rect x="232" y="92" width="96" height="106" fill="#5E6B8A"/>
-          <rect x="-30" y="250" width="270" height="120" rx="30" fill="#6F7C9C"/><rect x="-30" y="320" width="300" height="110" rx="26" fill="#8591AF"/>
-          <rect x="50" y="270" width="90" height="75" rx="20" fill="#B9A58C"/><ellipse cx="300" cy="450" rx="110" ry="36" fill="#C9A27A"/>
-        </svg>
-        <div class="viseur" aria-hidden="true"></div>
-        <div class="barre">
-          <button type="button" class="retour" data-aller="accueil" aria-label="Arrêter la recherche">✕</button>
-          <div class="pastille">Recherche : Clés de la maison</div>
+      <div class="contenu">
+        <div class="entete">
+          <button type="button" class="rond" data-aller="accueil" aria-label="Retour à l’accueil"><svg width="24" height="24" aria-hidden="true"><use href="#retour"/></svg></button>
+          <h1 tabindex="-1">Montrez l’objet</h1>
         </div>
-      </div>
-      <div class="panneau sombre">
-        <span class="badge">Caméra et reconnaissance : en cours de développement</span>
-        <h2>Balayez lentement la pièce</h2>
-        <p role="status" id="etat">Recherche simulée…</p>
-        <progress id="progres" max="100" value="0" aria-label="Avancement de la recherche simulée"></progress>
-        <button type="button" class="bouton lien" style="color:var(--ambre)" data-avis="L'analyse d'une photo de la pièce arrive bientôt.">Analyser une photo de la pièce</button>
+        <div class="apercu"><svg id="apercu" width="130" height="130" role="img"><use/></svg></div>
+        <fieldset class="choix" id="choix"><legend>Photo d’exemple</legend></fieldset>
+        <div class="deux">
+          <button type="button" class="bouton contour" data-avis="La prise de photo n’est pas encore disponible.">Prendre une photo</button>
+          <button type="button" class="bouton contour" data-avis="L’ouverture de la galerie n’est pas encore disponible.">Galerie</button>
+        </div>
+        <p class="note">Photo personnelle : en cours de développement.</p>
+        <button type="button" class="bouton plein bas" id="lancer">Lancer la recherche</button>
       </div>
     </section>
 
-    <section class="ecran camera" data-ecran="resultat" hidden>
+    <section class="ecran sombre" data-ecran="recherche" hidden>
       <div class="vue">
-        <svg class="salon" viewBox="0 0 390 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dessin : une clé encadrée sur un canapé">
-          <rect width="390" height="420" fill="#3A4663"/><rect y="320" width="390" height="100" fill="#5A4E48"/>
-          <rect x="10" y="70" width="370" height="150" rx="36" fill="#6F7C9C"/><rect x="-20" y="170" width="430" height="170" rx="30" fill="#8591AF"/>
-          <rect x="40" y="95" width="120" height="100" rx="26" fill="#B9A58C"/>
-          <g fill="none" stroke="#14203A" stroke-width="7" stroke-linecap="round"><circle cx="222" cy="248" r="17"/><path d="m235 235 34-30M256 217l11 11M246 226l8 8"/></g>
-          <rect x="180" y="180" width="118" height="110" rx="18" fill="none" stroke="#FFC247" stroke-width="5"/>
+        <svg id="piece" viewBox="0 0 390 560" preserveAspectRatio="xMidYMid slice" tabindex="0" role="application" aria-label="Pièce sombre. Déplacez la lampe avec les flèches du clavier.">
+          <defs><radialGradient id="lampe" gradientUnits="userSpaceOnUse" cx="195" cy="240" r="92"><stop offset=".45" stop-color="#141B3C" stop-opacity="0"/><stop offset="1" stop-color="#141B3C" stop-opacity=".985"/></radialGradient></defs>
+          <use href="#salon"/><use id="cache" width="46" height="46" color="#FFE9B8"/>
+          <rect x="-400" y="-300" width="1200" height="1260" fill="url(#lampe)"/>
         </svg>
-        <div class="barre"><button type="button" class="retour" data-aller="scan" aria-label="Revenir à la recherche">‹</button></div>
+        <button type="button" class="rond" data-aller="accueil" aria-label="Arrêter la recherche"><svg width="24" height="24" aria-hidden="true"><use href="#retour"/></svg></button>
       </div>
       <div class="panneau">
-        <h1>Trouvé&nbsp;! <small style="font:600 14px Inter, sans-serif; color:var(--gris)">(simulation)</small></h1>
-        <p class="discret">Les clés sont sur le canapé, à droite du coussin.</p>
-        <span class="badge">Dernier endroit vu : en cours de développement</span>
-        <button type="button" class="bouton plein" data-avis="L'enregistrement de l'endroit arrive bientôt." data-puis="accueil">C'est bien lui</button>
-        <button type="button" class="bouton lien" data-aller="scan">Ce n'est pas lui, continuer</button>
+        <h1 tabindex="-1" id="titre-recherche"></h1>
+        <p>Glissez le doigt dans la pièce pour l’éclairer.</p>
+        <div class="indice"><span>Indice simulé</span><span id="indice" role="status"></span></div>
+        <div class="jauge" aria-hidden="true"><div id="jauge"></div></div>
+        <p class="note">Caméra et reconnaissance : en cours de développement.</p>
+        <div class="deux">
+          <button type="button" class="bouton lampe" id="aide">Trouver pour moi</button>
+          <button type="button" class="lien" data-avis="L’analyse d’une photo de la pièce n’est pas encore disponible.">Photo de la pièce</button>
+        </div>
       </div>
     </section>
 
+    <section class="ecran sombre" data-ecran="resultat" hidden>
+      <div class="vue">
+        <svg id="vue-resultat" preserveAspectRatio="xMidYMid slice" role="img"><use href="#salon"/><use id="trouve" width="46" height="46" color="#FFE9B8"/><g id="cercle" fill="none"><circle r="40" stroke="#141B3C" stroke-width="10"/><circle r="40" stroke="#FFC247" stroke-width="5"/></g></svg>
+        <button type="button" class="rond" id="retour-recherche" aria-label="Revenir à la recherche"><svg width="24" height="24" aria-hidden="true"><use href="#retour"/></svg></button>
+      </div>
+      <div class="panneau clair">
+        <h1 tabindex="-1">Trouvé&nbsp;!</h1>
+        <p id="lieu"></p>
+        <p class="note">Résultat simulé. Dernier endroit vu : en cours de développement.</p>
+        <button type="button" class="bouton plein" id="confirmer">C’est bien lui</button>
+        <button type="button" class="lien" id="continuer">Ce n’est pas lui, continuer</button>
+      </div>
+    </section>
   </main>
 
-  <div class="avis" id="avis" role="status" hidden></div>
-
-  <aside class="suivi">
-    <div class="installer">
+  <aside class="suivi" id="suivi" aria-label="Installation et avancement">
+    <div class="pile">
       <h2>Installer sur téléphone</h2>
-      <button type="button" class="bouton plein" data-avis="L'application Android n'est pas encore disponible.">Installer sur Android</button>
-      <button type="button" class="bouton plein" data-avis="L'application iPhone n'est pas encore disponible.">Installer sur iPhone</button>
+      <button type="button" class="bouton plein" data-avis="L’application Android n’est pas encore disponible.">Installer sur Android</button>
+      <button type="button" class="bouton plein" data-avis="L’application iPhone n’est pas encore disponible.">Installer sur iPhone</button>
     </div>
-    <h2>Où en est le développement</h2>
-    <p class="discret" id="date-suivi"></p>
-    <ul id="fonctions"></ul>
+    <div>
+      <h2 tabindex="-1" id="titre-suivi">Où en est le développement</h2>
+      <p class="discret" id="date-suivi"></p>
+      <ul class="liste" id="fonctions"></ul>
+    </div>
   </aside>
-
 </div>
+
+<div id="avis" role="status"></div>
+
 <script>
+// À changer à chaque publication : le numéro s'affiche en haut de l'app.
+const VERSION = '0.2.0';
 // Avancement : modifier ici quand une fonction change d'état.
 const MISE_A_JOUR = '1er décembre 2026';
 const FONCTIONS = [
   ['Parcours de démonstration (4 écrans)', 'pret'],
-  ['Photo de l\'objet et cadrage', 'cours'],
+  ['Recherche à la lampe (simulée)', 'pret'],
+  ['Photo de l’objet et cadrage', 'cours'],
   ['Reconnaissance avec la caméra', 'cours'],
-  ['Analyse d\'une photo de la pièce', 'cours'],
+  ['Analyse d’une photo de la pièce', 'cours'],
   ['Liste « Mes objets »', 'cours'],
   ['Dernier endroit vu', 'cours'],
   ['Application Android à installer', 'cours'],
   ['Application iPhone à installer', 'cours'],
 ];
 const ETATS = { pret: 'Visible dans la démo', cours: 'En cours de développement', prevu: 'Prévu' };
+// x, y : position dans le dessin du salon.
+const OBJETS = {
+  cles: { nom: 'Clés de la maison', court: 'Clés', cherche: 'Cherchez les clés', vu: 'Vu hier, entrée', x: 218, y: 312, lieu: 'Les clés sont sur le canapé, à droite du coussin.' },
+  casque: { nom: 'Casque audio', court: 'Casque', cherche: 'Cherchez le casque', vu: 'Vu lundi, salon', x: 128, y: 176, lieu: 'Le casque est sur l’étagère, à côté des livres.' },
+  portefeuille: { nom: 'Portefeuille', court: 'Portefeuille', cherche: 'Cherchez le portefeuille', vu: 'Pas encore localisé', x: 276, y: 446, lieu: 'Le portefeuille est sous la table basse.' },
+};
+const DEPART = { x: 330, y: 300 };
+const RAYON_TROUVE = 34;
 
-document.getElementById('date-suivi').textContent = `Mis à jour le ${MISE_A_JOUR}`;
-document.getElementById('fonctions').replaceChildren(...FONCTIONS.map(([nom, etat]) => {
-  const li = document.createElement('li');
-  const badge = document.createElement('span');
-  badge.className = `badge ${etat}`;
-  badge.textContent = ETATS[etat];
-  li.append(nom, badge);
+const $ = (id) => document.getElementById(id);
+const creer = (nom, texte, classe) => {
+  const e = document.createElement(nom);
+  if (texte) e.textContent = texte;
+  if (classe) e.className = classe;
+  return e;
+};
+const icone = (nom, taille) => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', taille); svg.setAttribute('height', taille); svg.setAttribute('aria-hidden', 'true');
+  svg.append(document.createElementNS(ns, 'use'));
+  svg.firstChild.setAttribute('href', `#${nom}`);
+  return svg;
+};
+const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+
+let objet = 'cles';
+let lampe = { ...DEPART };
+let surPlace = null;
+let animation = null;
+const retrouves = new Set();
+
+$('version').textContent = `v${VERSION}`;
+$('date-suivi').textContent = `Version ${VERSION}, mise à jour le ${MISE_A_JOUR}`;
+$('fonctions').replaceChildren(...FONCTIONS.map(([nom, etat]) => {
+  const li = creer('li');
+  li.append(creer('span', nom), creer('span', ETATS[etat], etat));
   return li;
 }));
-
-let minuterie = null;
-let effacement = null;
-
-function aller(nom) {
-  clearInterval(minuterie);
-  for (const e of document.querySelectorAll('[data-ecran]')) e.hidden = e.dataset.ecran !== nom;
-  if (nom !== 'scan') return;
-  const barre = document.getElementById('progres');
-  barre.value = 0;
-  minuterie = setInterval(() => {
-    barre.value += 4;
-    if (barre.value >= 100) aller('resultat');
-  }, 160);
+for (const [id, o] of Object.entries(OBJETS)) {
+  const label = creer('label');
+  const radio = creer('input');
+  Object.assign(radio, { type: 'radio', name: 'objet', value: id });
+  radio.addEventListener('change', () => { objet = id; dessinerPhoto(); });
+  label.append(radio, icone(id, 34), creer('span', o.court));
+  $('choix').append(label);
 }
 
+function dessinerListe() {
+  $('objets').replaceChildren(...Object.entries(OBJETS).map(([id, o]) => {
+    const li = creer('li');
+    const b = creer('button', '', 'rangee');
+    b.type = 'button';
+    b.dataset.aller = `recherche-${id}`;
+    const texte = creer('span');
+    texte.append(creer('strong', o.nom), creer('small', retrouves.has(id) ? 'Retrouvé pendant cet essai' : `${o.vu} (exemple)`));
+    b.append(icone(id, 34), texte, icone('suite', 22));
+    li.append(b);
+    return li;
+  }));
+}
+
+function dessinerPhoto() {
+  document.querySelector(`#choix input[value=${objet}]`).checked = true;
+  $('apercu').firstElementChild.setAttribute('href', `#${objet}`);
+  $('apercu').setAttribute('aria-label', `Dessin d’exemple : ${OBJETS[objet].nom}`);
+}
+
+function placer(element) {
+  const o = OBJETS[objet];
+  element.setAttribute('href', `#${objet}`);
+  element.setAttribute('x', o.x - 23);
+  element.setAttribute('y', o.y - 23);
+}
+
+function eclairer(x, y) {
+  lampe = { x: Math.min(390, Math.max(0, x)), y: Math.min(560, Math.max(0, y)) };
+  $('lampe').setAttribute('cx', lampe.x);
+  $('lampe').setAttribute('cy', lampe.y);
+  const o = OBJETS[objet];
+  const distance = Math.hypot(o.x - lampe.x, o.y - lampe.y);
+  const texte = distance < RAYON_TROUVE ? 'Brûlant' : distance < 90 ? 'Chaud' : distance < 170 ? 'Tiède' : 'Froid';
+  if ($('indice').textContent !== texte) $('indice').textContent = texte;
+  $('jauge').style.transform = `scaleX(${Math.max(.04, 1 - distance / 320)})`;
+  if (distance >= RAYON_TROUVE) { clearTimeout(surPlace); surPlace = null; }
+  else if (!surPlace) surPlace = setTimeout(() => aller(`resultat-${objet}`), 700);
+}
+
+function arreter() {
+  clearTimeout(surPlace); surPlace = null;
+  cancelAnimationFrame(animation); animation = null;
+}
+
+function afficher() {
+  const [nom, id] = location.hash.slice(1).split('-');
+  const ecran = document.querySelector(`[data-ecran="${CSS.escape(nom)}"]`) ? nom : 'accueil';
+  if (Object.hasOwn(OBJETS, id ?? '')) objet = id;
+  arreter();
+  for (const e of document.querySelectorAll('[data-ecran]')) e.hidden = e.dataset.ecran !== ecran;
+  if (ecran === 'accueil') dessinerListe();
+  if (ecran === 'photo') dessinerPhoto();
+  if (ecran === 'recherche') {
+    $('titre-recherche').textContent = OBJETS[objet].cherche;
+    placer($('cache'));
+    eclairer(DEPART.x, DEPART.y);
+  }
+  if (ecran === 'resultat') {
+    const o = OBJETS[objet];
+    placer($('trouve'));
+    $('cercle').setAttribute('transform', `translate(${o.x} ${o.y})`);
+    $('vue-resultat').setAttribute('viewBox', `${o.x - 120} ${o.y - 110} 240 220`);
+    $('vue-resultat').setAttribute('aria-label', o.lieu);
+    $('lieu').textContent = o.lieu;
+  }
+  const visible = document.querySelector(`[data-ecran=${ecran}]`);
+  visible.scrollTop = 0;
+  return visible;
+}
+
+function aller(cible) {
+  if (location.hash.slice(1) === cible) return;
+  location.hash = cible;
+}
+
+let effacement = null;
 function prevenir(texte) {
-  const avis = document.getElementById('avis');
-  avis.textContent = `En cours de développement — ${texte}`;
-  avis.hidden = false;
+  const m = creer('div', '', 'message');
+  const t = creer('span');
+  t.append(creer('strong', 'En cours de développement'), document.createTextNode(texte));
+  const fermer = creer('button', 'Fermer');
+  fermer.type = 'button';
+  const retirer = () => { if (m.isConnected) m.remove(); };
+  fermer.addEventListener('click', retirer);
+  m.append(t, fermer);
+  $('avis').replaceChildren(m);
   clearTimeout(effacement);
-  effacement = setTimeout(() => { avis.hidden = true; }, 3500);
+  effacement = setTimeout(retirer, 6000);
 }
 
 document.addEventListener('click', (evenement) => {
-  const bouton = evenement.target.closest('button');
-  if (!bouton) return;
-  if (bouton.dataset.avis) prevenir(bouton.dataset.avis);
-  const cible = bouton.dataset.aller || bouton.dataset.puis;
-  if (cible) aller(cible);
+  const b = evenement.target.closest('button');
+  if (!b) return;
+  if (b.dataset.avis) prevenir(b.dataset.avis);
+  if (b.dataset.aller) aller(b.dataset.aller);
+  if ('suivi' in b.dataset) {
+    $('suivi').scrollIntoView({ behavior: reduit.matches ? 'auto' : 'smooth' });
+    $('titre-suivi').focus({ preventScroll: true });
+  }
 });
+$('lancer').addEventListener('click', () => aller(`recherche-${objet}`));
+$('continuer').addEventListener('click', () => aller(`recherche-${objet}`));
+$('retour-recherche').addEventListener('click', () => aller(`recherche-${objet}`));
+$('confirmer').addEventListener('click', () => {
+  retrouves.add(objet);
+  prevenir('L’enregistrement de l’endroit n’est pas encore disponible.');
+  aller('accueil');
+});
+
+const piece = $('piece');
+function suivre(e) {
+  cancelAnimationFrame(animation); animation = null;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(piece.getScreenCTM().inverse());
+  eclairer(p.x, p.y);
+}
+piece.addEventListener('pointerdown', (e) => { piece.setPointerCapture(e.pointerId); suivre(e); });
+piece.addEventListener('pointermove', suivre);
+piece.addEventListener('keydown', (e) => {
+  const pas = { ArrowLeft: [-18, 0], ArrowRight: [18, 0], ArrowUp: [0, -18], ArrowDown: [0, 18] }[e.key];
+  if (!pas) return;
+  e.preventDefault();
+  cancelAnimationFrame(animation); animation = null;
+  eclairer(lampe.x + pas[0], lampe.y + pas[1]);
+});
+$('aide').addEventListener('click', () => {
+  arreter();
+  const o = OBJETS[objet];
+  if (reduit.matches) { eclairer(o.x, o.y); return; }
+  const debut = performance.now();
+  const de = { ...lampe };
+  const avancer = (t) => {
+    const p = Math.min(1, Math.max(0, (t - debut) / 1400));
+    const k = p * p * (3 - 2 * p);
+    eclairer(de.x + (o.x - de.x) * k, de.y + (o.y - de.y) * k);
+    animation = p < 1 ? requestAnimationFrame(avancer) : null;
+  };
+  animation = requestAnimationFrame(avancer);
+});
+
+addEventListener('hashchange', () => {
+  scrollTo(0, 0);
+  afficher().querySelector('h1').focus({ preventScroll: true });
+});
+afficher();
 </script>
 </body>
 </html>
