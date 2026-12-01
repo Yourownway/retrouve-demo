@@ -34,6 +34,10 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
 
 /* Bandeau de test : visible sur tous les écrans */
 .bandeau { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:calc(8px + env(safe-area-inset-top)) 16px 8px; background:var(--lampe); font-size:.8125rem; font-weight:600; line-height:1.25; }
+/* Le compte à rebours a sa propre ligne : ses chiffres ne déplacent jamais le texte autour. */
+.compte { display:block; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.hors-ecran { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.bandeau > :first-child { position:relative; min-width:0; }
 .version { flex:none; padding:4px 10px; border-radius:6px; background:var(--encre); color:#fff; font-variant-numeric:tabular-nums; }
 
 .ecran { flex:1; min-height:0; display:flex; flex-direction:column; overflow-y:auto; }
@@ -100,7 +104,7 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
 .sombre .clair :focus-visible { outline-color:var(--encre); }
 
 /* Avis « en cours de développement » */
-#avis { position:fixed; z-index:2; left:50%; top:calc(56px + env(safe-area-inset-top)); transform:translateX(-50%); width:min(358px, calc(100% - 32px)); }
+#avis { position:fixed; z-index:2; left:50%; top:calc(6.5rem + env(safe-area-inset-top)); transform:translateX(-50%); width:min(358px, calc(100% - 32px)); }
 .message { display:flex; align-items:center; gap:8px; padding:12px 8px 12px 16px; border-radius:14px; background:var(--encre); color:#fff; border:2px solid var(--lampe); font-size:.9375rem; line-height:1.35; }
 .message > span { flex:1; }
 .message strong { display:block; color:var(--lampe); }
@@ -110,7 +114,10 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
 .suivi { width:100%; max-width:390px; display:flex; flex-direction:column; gap:24px; }
 .suivi li { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:10px 0; }
 .suivi li + li { border-top:1px solid #B9C2D8; }
-.suivi li span:last-child { flex:none; max-width:45%; font-size:.875rem; font-weight:600; text-align:right; }
+.suivi li > span:last-child { flex:none; max-width:45%; font-size:.875rem; font-weight:600; text-align:right; }
+.suivi li small { display:block; font-size:inherit; font-weight:400; font-variant-numeric:tabular-nums; }
+.estimation { margin-top:12px; padding-top:12px; border-top:2px solid var(--encre); display:flex; flex-direction:column; gap:4px; }
+.estimation strong { font-variant-numeric:tabular-nums; }
 .cours { color:#6B4700; } .pret { color:#14573A; } .prevu { color:var(--bleu-fonce); }
 
 @media (max-width:480px) {
@@ -150,7 +157,7 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
 <div class="page">
 
   <main class="telephone">
-    <div class="bandeau"><span>Démo fictive, rien n’est réellement détecté</span><span class="version" id="version"></span></div>
+    <div class="bandeau"><span><span id="annonce"></span><span class="compte" id="compte" aria-hidden="true"></span><span class="hors-ecran" id="echeance-lue"></span></span><span class="version" id="version"></span></div>
 
     <section class="ecran" data-ecran="accueil">
       <div class="ouverture sombre">
@@ -241,6 +248,11 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
       <h2 tabindex="-1" id="titre-suivi">Où en est le développement</h2>
       <p class="discret" id="date-suivi"></p>
       <ul class="liste" id="fonctions"></ul>
+      <div class="estimation">
+        <strong id="total"></strong>
+        <p id="fin"></p>
+        <p class="discret">Ce total ne comprend pas les applications Android et iPhone.</p>
+      </div>
     </div>
   </aside>
 </div>
@@ -249,21 +261,25 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
 
 <script>
 // À changer à chaque publication : le numéro s'affiche en haut de l'app.
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 // Avancement : modifier ici quand une fonction change d'état.
 const MISE_A_JOUR = '1er décembre 2026';
+// Troisième valeur : estimation en minutes. Sans valeur, « Estimation à venir » et hors du total.
 const FONCTIONS = [
   ['Parcours de démonstration (4 écrans)', 'pret'],
   ['Recherche à la lampe (simulée)', 'pret'],
-  ['Photo de l’objet et cadrage', 'cours'],
-  ['Reconnaissance avec la caméra', 'cours'],
-  ['Analyse d’une photo de la pièce', 'cours'],
-  ['Liste « Mes objets »', 'cours'],
-  ['Dernier endroit vu', 'cours'],
+  ['Photo de l’objet et cadrage', 'cours', 20],
+  ['Reconnaissance avec la caméra', 'cours', 30],
+  ['Analyse d’une photo de la pièce', 'cours', 15],
+  ['Liste « Mes objets »', 'cours', 15],
+  ['Dernier endroit vu', 'cours', 10],
   ['Application Android à installer', 'cours'],
   ['Application iPhone à installer', 'cours'],
 ];
 const ETATS = { pret: 'Visible dans la démo', cours: 'En cours de développement', prevu: 'Prévu' };
+const PAUSE = 30; // minutes de pause ajoutées aux estimations
+// Heure de publication + total. Date fixe : un rechargement ne relance pas le compte à rebours.
+const ECHEANCE = Date.parse('2026-12-01T20:57:00+01:00');
 // x, y : position dans le dessin du salon.
 const OBJETS = {
   cles: { nom: 'Clés de la maison', court: 'Clés', cherche: 'Cherchez les clés', vu: 'Vu hier, entrée', x: 218, y: 312, lieu: 'Les clés sont sur le canapé, à droite du coussin.' },
@@ -298,11 +314,40 @@ const retrouves = new Set();
 
 $('version').textContent = `v${VERSION}`;
 $('date-suivi').textContent = `Version ${VERSION}, mise à jour le ${MISE_A_JOUR}`;
-$('fonctions').replaceChildren(...FONCTIONS.map(([nom, etat]) => {
+$('fonctions').replaceChildren(...FONCTIONS.map(([nom, etat, minutes]) => {
   const li = creer('li');
-  li.append(creer('span', nom), creer('span', ETATS[etat], etat));
+  const droite = creer('span', ETATS[etat], etat);
+  if (etat !== 'pret') droite.append(creer('small', minutes ? `Environ ${minutes} min` : 'Estimation à venir'));
+  li.append(creer('span', nom), droite);
   return li;
 }));
+
+const enHeures = (min) => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}`;
+const travail = FONCTIONS.reduce((somme, [, etat, minutes = 0]) => etat === 'pret' ? somme : somme + minutes, 0);
+$('total').textContent = `Total estimé : ${travail} min + ${PAUSE} min de pause = ${enHeures(travail + PAUSE)}`;
+const jourFin = new Date(ECHEANCE).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
+const heureFin = new Date(ECHEANCE).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
+const fin = `le ${jourFin} à ${heureFin} (heure de Paris)`;
+
+// L'échéance ne prouve pas que le travail est fait : une fois passée, on ne dit jamais « terminé ».
+function decompter() {
+  const reste = Math.ceil((ECHEANCE - Date.now()) / 1000);
+  if (!(reste > 0)) {
+    $('annonce').textContent = 'Certaines fonctionnalités sont en cours de développement. Estimation dépassée, nouvelle estimation à venir.';
+    $('compte').textContent = $('echeance-lue').textContent = '';
+    $('fin').textContent = `Estimation dépassée, nouvelle estimation à venir. Fin prévue au départ : ${fin}.`;
+    return;
+  }
+  const deux = (n) => String(n).padStart(2, '0');
+  $('compte').textContent = `d’ici ${Math.floor(reste / 3600)} h ${deux(Math.floor(reste / 60) % 60)} min ${deux(reste % 60)} s`;
+  setTimeout(decompter, (ECHEANCE - Date.now()) % 1000 + 5);
+}
+// Textes stables, écrits une fois : seul le compteur, masqué aux lecteurs d'écran, change chaque seconde.
+$('annonce').textContent = 'Certaines fonctionnalités sont en cours de développement et devraient être terminées ';
+$('echeance-lue').textContent = `d’ici ${fin}`;
+$('fin').textContent = `Fin prévue ${fin}. C’est une estimation, pas une promesse.`;
+decompter();
+
 for (const [id, o] of Object.entries(OBJETS)) {
   const label = creer('label');
   const radio = creer('input');
