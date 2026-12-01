@@ -103,6 +103,29 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
 .sombre .clair .note { color:#6B4700; } .sombre .clair .note::before { background:#B87A00; }
 .sombre .clair :focus-visible { outline-color:var(--encre); }
 
+/* Vraies fonctions */
+.ligne-objet { display:flex; align-items:center; gap:8px; }
+.ligne-objet .rangee { flex:1; min-width:0; }
+.ligne-objet strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ligne-objet img { flex:none; border-radius:8px; object-fit:cover; }
+.ligne-objet .lien { font-size:.875rem; }
+.apercu canvas { max-width:100%; max-height:210px; touch-action:none; cursor:crosshair; display:block; }
+.apercu p { padding:0 20px; text-align:center; }
+label.bouton { position:relative; display:grid; place-items:center; text-align:center; line-height:1.25; cursor:pointer; }
+label.bouton input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:0; }
+label.bouton:has(:focus-visible) { outline:3px solid var(--encre); outline-offset:3px; }
+.sombre label.bouton:has(:focus-visible) { outline-color:var(--lampe); }
+label.bouton:has(:disabled), .bouton:disabled { opacity:.55; cursor:default; }
+.champ { display:flex; flex-direction:column; gap:6px; font-weight:600; }
+.champ input[type=text] { width:100%; min-height:48px; padding:0 14px; border:2px solid #7C88A3; border-radius:12px; background:#fff; color:var(--encre); font:400 1rem "Bricolage Grotesque", system-ui, sans-serif; }
+.champ input[type=range] { width:100%; min-height:28px; margin:0; accent-color:var(--bleu); }
+.sombre .champ input[type=range] { accent-color:var(--lampe); }
+.champ meter { width:100%; height:12px; }
+.erreur { color:#A11B1B; font-weight:600; }
+.erreur:empty { display:none; }
+.vue video, .vue canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+[data-ecran=scan] .vue { flex-basis:240px; }
+
 /* Avis « en cours de développement » */
 #avis { position:fixed; z-index:2; left:50%; top:calc(6.5rem + env(safe-area-inset-top)); transform:translateX(-50%); width:min(358px, calc(100% - 32px)); }
 .message { display:flex; align-items:center; gap:8px; padding:12px 8px 12px 16px; border-radius:14px; background:var(--encre); color:#fff; border:2px solid var(--lampe); font-size:.9375rem; line-height:1.35; }
@@ -118,7 +141,7 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
 .suivi li small { display:block; font-size:inherit; font-weight:400; font-variant-numeric:tabular-nums; }
 .estimation { margin-top:12px; padding-top:12px; border-top:2px solid var(--encre); display:flex; flex-direction:column; gap:4px; }
 .estimation strong { font-variant-numeric:tabular-nums; }
-.cours { color:#6B4700; } .pret { color:#14573A; } .prevu { color:var(--bleu-fonce); }
+.cours, .essai { color:#6B4700; } .pret { color:#14573A; } .prevu { color:var(--bleu-fonce); }
 
 @media (max-width:480px) {
   .page { padding:0 0 32px; gap:28px; }
@@ -170,9 +193,12 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
         <button type="button" class="bouton lampe" data-aller="photo">Chercher avec une photo</button>
       </div>
       <div class="contenu">
-        <h2>Mes objets</h2>
+        <h2 tabindex="-1" id="titre-objets">Mes objets</h2>
+        <p class="discret" id="aucun-objet">Aucun objet. Ajoutez-en un avec une photo, avant de le perdre ou à partir d’une ancienne image.</p>
+        <ul class="liste" id="mes-objets"></ul>
+        <h2>Essayer sans caméra</h2>
+        <p class="note">Recherche simulée sur trois exemples dessinés.</p>
         <ul class="liste" id="objets"></ul>
-        <p class="note">Vos propres objets : en cours de développement. Ceux-ci sont des exemples.</p>
         <div class="pile bas">
           <h2>Installer l’application</h2>
           <div class="deux">
@@ -190,14 +216,48 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
           <button type="button" class="rond" data-aller="accueil" aria-label="Retour à l’accueil"><svg width="24" height="24" aria-hidden="true"><use href="#retour"/></svg></button>
           <h1 tabindex="-1">Montrez l’objet</h1>
         </div>
-        <div class="apercu"><svg id="apercu" width="130" height="130" role="img"><use/></svg></div>
-        <fieldset class="choix" id="choix"><legend>Photo d’exemple</legend></fieldset>
+        <p class="discret">Photographiez l’objet seul, ou choisissez une ancienne image, puis tracez un cadre serré autour de lui.</p>
+        <div class="apercu"><canvas id="apercu" role="img" aria-label="Photo choisie, la zone claire est le cadre" hidden></canvas><p id="apercu-vide">Aucune photo choisie</p></div>
         <div class="deux">
-          <button type="button" class="bouton contour" data-avis="La prise de photo n’est pas encore disponible.">Prendre une photo</button>
-          <button type="button" class="bouton contour" data-avis="L’ouverture de la galerie n’est pas encore disponible.">Galerie</button>
+          <label class="bouton contour">Prendre une photo<input id="fichier-appareil" type="file" accept="image/*" capture="environment"></label>
+          <label class="bouton contour">Galerie<input id="fichier-galerie" type="file" accept="image/*"></label>
         </div>
-        <p class="note">Photo personnelle : en cours de développement.</p>
-        <button type="button" class="bouton plein bas" id="lancer">Lancer la recherche</button>
+        <label class="champ" id="reglage-cadre" hidden>Taille du cadre centré<input id="taille-cadre" type="range" min="20" max="100" value="80"></label>
+        <p class="erreur" id="erreur-photo" role="alert"></p>
+        <label class="champ">Nom de l’objet<input id="nom" name="objet" type="text" maxlength="40" placeholder="Clés de la maison…" autocomplete="off"></label>
+        <p class="discret">Vos photos restent sur cet appareil. La première recherche télécharge l’outil de reconnaissance (environ 6&nbsp;Mo, depuis jsDelivr et Google).</p>
+        <button type="button" class="bouton plein bas" id="lancer" disabled>Lancer la recherche</button>
+      </div>
+    </section>
+
+    <section class="ecran sombre" data-ecran="scan" hidden>
+      <div class="vue">
+        <video id="video" playsinline muted></video>
+        <button type="button" class="rond" data-aller="accueil" aria-label="Arrêter la recherche"><svg width="24" height="24" aria-hidden="true"><use href="#retour"/></svg></button>
+      </div>
+      <div class="panneau">
+        <h1 tabindex="-1" id="titre-scan">Recherche</h1>
+        <div class="indice"><span id="etat" role="status"></span><span id="avancement"></span></div>
+        <label class="champ">Ressemblance la plus forte en vue<meter id="ressemblance" min="0" max="1" value="0"></meter></label>
+        <label class="champ"><span>Exigence : <output id="exigence-valeur"></output></span><input id="exigence" type="range" min="30" max="85" step="1" value="62"></label>
+        <label class="bouton lampe">Analyser une photo de la pièce<input id="fichier-scene" type="file" accept="image/*"></label>
+        <button type="button" class="lien" id="relancer" hidden></button>
+        <p class="note">Reconnaissance en test : elle peut se tromper.</p>
+      </div>
+    </section>
+
+    <section class="ecran sombre" data-ecran="trouve" hidden>
+      <div class="vue">
+        <canvas id="trouvaille" role="img" aria-label="Image analysée, la zone repérée est encadrée"></canvas>
+        <button type="button" class="rond" id="retour-scan" aria-label="Revenir à la recherche"><svg width="24" height="24" aria-hidden="true"><use href="#retour"/></svg></button>
+      </div>
+      <div class="panneau clair">
+        <h1 tabindex="-1" id="titre-trouve">Résultat</h1>
+        <p id="position"></p>
+        <p><strong id="niveau"></strong></p>
+        <label class="champ">Pièce (facultatif)<input id="piece-vue" name="piece" type="text" maxlength="30" placeholder="Salon…" autocomplete="off"></label>
+        <button type="button" class="bouton plein" id="confirmer-trouve">C’est bien lui</button>
+        <button type="button" class="lien" id="continuer-scan">Ce n’est pas lui, continuer</button>
       </div>
     </section>
 
@@ -215,11 +275,8 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
         <p>Glissez le doigt dans la pièce pour l’éclairer.</p>
         <div class="indice"><span>Indice simulé</span><span id="indice" role="status"></span></div>
         <div class="jauge" aria-hidden="true"><div id="jauge"></div></div>
-        <p class="note">Caméra et reconnaissance : en cours de développement.</p>
-        <div class="deux">
-          <button type="button" class="bouton lampe" id="aide">Trouver pour moi</button>
-          <button type="button" class="lien" data-avis="L’analyse d’une photo de la pièce n’est pas encore disponible.">Photo de la pièce</button>
-        </div>
+        <p class="note">Exemple simulé, sans caméra ni reconnaissance.</p>
+        <button type="button" class="bouton lampe" id="aide">Trouver pour moi</button>
       </div>
     </section>
 
@@ -231,7 +288,7 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
       <div class="panneau clair">
         <h1 tabindex="-1">Trouvé&nbsp;!</h1>
         <p id="lieu"></p>
-        <p class="note">Résultat simulé. Dernier endroit vu : en cours de développement.</p>
+        <p class="note">Résultat simulé : rien n’a été reconnu pour de vrai.</p>
         <button type="button" class="bouton plein" id="confirmer">C’est bien lui</button>
         <button type="button" class="lien" id="continuer">Ce n’est pas lui, continuer</button>
       </div>
@@ -251,7 +308,7 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
       <div class="estimation">
         <strong id="total"></strong>
         <p id="fin"></p>
-        <p class="discret">Ce total ne comprend pas les applications Android et iPhone.</p>
+        <p class="discret" id="hors-total">Ce total ne comprend pas les applications Android et iPhone.</p>
       </div>
     </div>
   </aside>
@@ -261,22 +318,22 @@ button { font:600 1rem/1.25 inherit; font-family:inherit; color:inherit; cursor:
 
 <script>
 // À changer à chaque publication : le numéro s'affiche en haut de l'app.
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 // Avancement : modifier ici quand une fonction change d'état.
 const MISE_A_JOUR = '1er décembre 2026';
 // Troisième valeur : estimation en minutes. Sans valeur, « Estimation à venir » et hors du total.
 const FONCTIONS = [
   ['Parcours de démonstration (4 écrans)', 'pret'],
   ['Recherche à la lampe (simulée)', 'pret'],
-  ['Photo de l’objet et cadrage', 'cours', 20],
-  ['Reconnaissance avec la caméra', 'cours', 30],
-  ['Analyse d’une photo de la pièce', 'cours', 15],
-  ['Liste « Mes objets »', 'cours', 15],
-  ['Dernier endroit vu', 'cours', 10],
+  ['Photo de l’objet et cadrage', 'pret'],
+  ['Liste « Mes objets »', 'pret'],
+  ['Dernier endroit vu', 'pret'],
+  ['Analyse d’une photo de la pièce', 'essai'],
+  ['Reconnaissance avec la caméra', 'essai'],
   ['Application Android à installer', 'cours'],
   ['Application iPhone à installer', 'cours'],
 ];
-const ETATS = { pret: 'Visible dans la démo', cours: 'En cours de développement', prevu: 'Prévu' };
+const ETATS = { pret: 'Disponible', essai: 'En test', cours: 'En cours de développement', prevu: 'Prévu' };
 const PAUSE = 30; // minutes de pause ajoutées aux estimations
 // Heure de publication + total. Date fixe : un rechargement ne relance pas le compte à rebours.
 const ECHEANCE = Date.parse('2026-12-01T20:57:00+01:00');
@@ -317,13 +374,13 @@ $('date-suivi').textContent = `Version ${VERSION}, mise à jour le ${MISE_A_JOUR
 $('fonctions').replaceChildren(...FONCTIONS.map(([nom, etat, minutes]) => {
   const li = creer('li');
   const droite = creer('span', ETATS[etat], etat);
-  if (etat !== 'pret') droite.append(creer('small', minutes ? `Environ ${minutes} min` : 'Estimation à venir'));
+  if (etat === 'cours') droite.append(creer('small', minutes ? `Environ ${minutes} min` : 'Estimation à venir'));
   li.append(creer('span', nom), droite);
   return li;
 }));
 
 const enHeures = (min) => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}`;
-const travail = FONCTIONS.reduce((somme, [, etat, minutes = 0]) => etat === 'pret' ? somme : somme + minutes, 0);
+const travail = FONCTIONS.reduce((somme, [, etat, minutes = 0]) => etat === 'cours' ? somme + minutes : somme, 0);
 $('total').textContent = `Total estimé : ${travail} min + ${PAUSE} min de pause = ${enHeures(travail + PAUSE)}`;
 const jourFin = new Date(ECHEANCE).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
 const heureFin = new Date(ECHEANCE).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
@@ -346,15 +403,13 @@ function decompter() {
 $('annonce').textContent = 'Certaines fonctionnalités sont en cours de développement et devraient être terminées ';
 $('echeance-lue').textContent = `d’ici ${fin}`;
 $('fin').textContent = `Fin prévue ${fin}. C’est une estimation, pas une promesse.`;
-decompter();
-
-for (const [id, o] of Object.entries(OBJETS)) {
-  const label = creer('label');
-  const radio = creer('input');
-  Object.assign(radio, { type: 'radio', name: 'objet', value: id });
-  radio.addEventListener('change', () => { objet = id; dessinerPhoto(); });
-  label.append(radio, icone(id, 34), creer('span', o.court));
-  $('choix').append(label);
+if (travail) decompter();
+else { // plus aucune fonction estimée en cours : pas de compte à rebours à afficher
+  $('annonce').textContent = 'Recherche par photo en test. Applications Android et iPhone en cours de développement, estimation à venir.';
+  $('echeance-lue').textContent = '';
+  $('total').textContent = 'Aucune estimation en cours';
+  $('hors-total').hidden = true;
+  $('fin').textContent = 'Les applications Android et iPhone n’ont pas encore d’estimation.';
 }
 
 function dessinerListe() {
@@ -369,12 +424,6 @@ function dessinerListe() {
     li.append(b);
     return li;
   }));
-}
-
-function dessinerPhoto() {
-  document.querySelector(`#choix input[value=${objet}]`).checked = true;
-  $('apercu').firstElementChild.setAttribute('href', `#${objet}`);
-  $('apercu').setAttribute('aria-label', `Dessin d’exemple : ${OBJETS[objet].nom}`);
 }
 
 function placer(element) {
@@ -409,7 +458,6 @@ function afficher() {
   arreter();
   for (const e of document.querySelectorAll('[data-ecran]')) e.hidden = e.dataset.ecran !== ecran;
   if (ecran === 'accueil') dessinerListe();
-  if (ecran === 'photo') dessinerPhoto();
   if (ecran === 'recherche') {
     $('titre-recherche').textContent = OBJETS[objet].cherche;
     placer($('cache'));
@@ -425,6 +473,7 @@ function afficher() {
   }
   const visible = document.querySelector(`[data-ecran=${ecran}]`);
   visible.scrollTop = 0;
+  dispatchEvent(new CustomEvent('ecran', { detail: { ecran, id } })); // écouté par objets.js
   return visible;
 }
 
@@ -434,10 +483,10 @@ function aller(cible) {
 }
 
 let effacement = null;
-function prevenir(texte) {
+function prevenir(texte, titre = 'En cours de développement') {
   const m = creer('div', '', 'message');
   const t = creer('span');
-  t.append(creer('strong', 'En cours de développement'), document.createTextNode(texte));
+  t.append(creer('strong', titre), document.createTextNode(texte));
   const fermer = creer('button', 'Fermer');
   fermer.type = 'button';
   const retirer = () => { if (m.isConnected) m.remove(); };
@@ -458,12 +507,11 @@ document.addEventListener('click', (evenement) => {
     $('titre-suivi').focus({ preventScroll: true });
   }
 });
-$('lancer').addEventListener('click', () => aller(`recherche-${objet}`));
 $('continuer').addEventListener('click', () => aller(`recherche-${objet}`));
 $('retour-recherche').addEventListener('click', () => aller(`recherche-${objet}`));
 $('confirmer').addEventListener('click', () => {
   retrouves.add(objet);
-  prevenir('L’enregistrement de l’endroit n’est pas encore disponible.');
+  prevenir('Cet exemple est simulé, rien n’est enregistré.', 'Exemple terminé');
   aller('accueil');
 });
 
@@ -503,5 +551,6 @@ addEventListener('hashchange', () => {
 });
 afficher();
 </script>
+<script type="module" src="objets.js"></script>
 </body>
 </html>
