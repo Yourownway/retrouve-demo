@@ -318,7 +318,7 @@ label.bouton:has(:disabled), .bouton:disabled { opacity:.55; cursor:default; }
 
 <script>
 // À changer à chaque publication, ici et dans les deux « ?v= » : le numéro s'affiche en haut de l'app.
-const VERSION = '0.4.1';
+const VERSION = '0.4.2';
 // Avancement : modifier ici quand une fonction change d'état.
 const MISE_A_JOUR = '1er décembre 2026';
 // Troisième valeur : estimation en minutes. Sans valeur, « Estimation à venir » et hors du total.
@@ -329,14 +329,14 @@ const FONCTIONS = [
   ['Liste « Mes objets »', 'pret'],
   ['Dernier endroit vu', 'pret'],
   ['Analyse d’une photo de la pièce', 'essai'],
-  ['Reconnaissance avec la caméra', 'essai'],
+  ['Reconnaissance avec la caméra', 'essai', 30],
   ['Application Android à installer', 'cours'],
   ['Application iPhone à installer', 'cours'],
 ];
 const ETATS = { pret: 'Disponible', essai: 'En test', cours: 'En cours de développement', prevu: 'Prévu' };
 const PAUSE = 30; // minutes de pause ajoutées aux estimations
 // Heure de publication + total. Date fixe : un rechargement ne relance pas le compte à rebours.
-const ECHEANCE = Date.parse('2026-12-01T20:57:00+01:00');
+const ECHEANCE = Date.parse('2026-12-01T20:46:00+01:00');
 // x, y : position dans le dessin du salon.
 const OBJETS = {
   cles: { nom: 'Clés de la maison', court: 'Clés', cherche: 'Cherchez les clés', vu: 'Vu hier, entrée', x: 218, y: 312, lieu: 'Les clés sont sur le canapé, à droite du coussin.' },
@@ -374,13 +374,13 @@ $('date-suivi').textContent = `Version ${VERSION}, mise à jour le ${MISE_A_JOUR
 $('fonctions').replaceChildren(...FONCTIONS.map(([nom, etat, minutes]) => {
   const li = creer('li');
   const droite = creer('span', ETATS[etat], etat);
-  if (etat === 'cours') droite.append(creer('small', minutes ? `Environ ${minutes} min` : 'Estimation à venir'));
+  if (etat !== 'pret' && (minutes || etat === 'cours')) droite.append(creer('small', minutes ? `Environ ${minutes} min` : 'Estimation à venir'));
   li.append(creer('span', nom), droite);
   return li;
 }));
 
 const enHeures = (min) => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}`;
-const travail = FONCTIONS.reduce((somme, [, etat, minutes = 0]) => etat === 'cours' ? somme + minutes : somme, 0);
+const travail = FONCTIONS.reduce((somme, [, etat, minutes = 0]) => etat === 'pret' ? somme : somme + minutes, 0);
 $('total').textContent = `Total estimé : ${travail} min + ${PAUSE} min de pause = ${enHeures(travail + PAUSE)}`;
 const jourFin = new Date(ECHEANCE).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
 const heureFin = new Date(ECHEANCE).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
@@ -551,6 +551,6 @@ addEventListener('hashchange', () => {
 });
 afficher();
 </script>
-<script type="module" src="objets.js?v=0.4.1"></script>
+<script type="module" src="objets.js?v=0.4.2"></script>
 </body>
 </html>

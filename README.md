@@ -16,7 +16,7 @@ reconnaissance (environ 6 Mo : MediaPipe depuis jsDelivr, modèle depuis Google)
 | `objets.js` | Vraies fonctions : photo, liste, caméra, résultat |
 | `recherche.js` | Moteur de reconnaissance, copie de `retrouve/recherche.js` |
 
-L'avancement se met à jour dans le tableau `FONCTIONS` de `index.html`. Si une fonction « cours » a une
+L'avancement se met à jour dans le tableau `FONCTIONS` de `index.html`. Si une fonction « cours » ou « essai » a une
 estimation en minutes, le bandeau affiche un compte à rebours vers `ECHEANCE` (à changer en même temps).
 
 La version affichée en haut de l'app vient de `VERSION` dans `index.html` :
@@ -25,6 +25,7 @@ la changer à chaque publication, pour savoir quelle version est testée, ainsi 
 
 | Version | Contenu |
 |---|---|
+| 0.4.2 | Compte à rebours remis, pour l'essai de la caméra sur un vrai téléphone |
 | 0.4.1 | Correction : un lieu pouvait s'enregistrer sur le mauvais objet ; exigence par défaut à 55 % |
 | 0.4.0 | Vraies fonctions : photo, liste, caméra, photo de la pièce, dernier endroit vu |
 | 0.3.0 | Compte à rebours en haut de tous les écrans, estimation par fonction |
