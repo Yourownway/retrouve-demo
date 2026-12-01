@@ -1,7 +1,7 @@
 // Vraies fonctions : photo de l'objet, liste, caméra, photo de la pièce, dernier endroit vu.
 // Reprend retrouve/app.js, adapté aux écrans du site.
 // $, creer, icone, aller, afficher et prevenir viennent du script de index.html.
-import { chargerModele, preparerReference, chercher } from './recherche.js?v=0.4.2';
+import { chargerModele, preparerReference, chercher } from './recherche.js?v=0.4.3';
 
 const CLE_OBJETS = 'retrouve.objets';
 const CLE_EXIGENCE = 'retrouve.exigence';

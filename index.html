@@ -242,7 +242,7 @@ label.bouton:has(:disabled), .bouton:disabled { opacity:.55; cursor:default; }
         <label class="champ"><span>Exigence : <output id="exigence-valeur"></output></span><input id="exigence" type="range" min="30" max="85" step="1" value="55"></label>
         <label class="bouton lampe">Analyser une photo de la pièce<input id="fichier-scene" type="file" accept="image/*"></label>
         <button type="button" class="lien" id="relancer" hidden></button>
-        <p class="note">Reconnaissance en test : elle peut se tromper.</p>
+        <p class="note">La reconnaissance peut se tromper.</p>
       </div>
     </section>
 
@@ -318,7 +318,7 @@ label.bouton:has(:disabled), .bouton:disabled { opacity:.55; cursor:default; }
 
 <script>
 // À changer à chaque publication, ici et dans les deux « ?v= » : le numéro s'affiche en haut de l'app.
-const VERSION = '0.4.2';
+const VERSION = '0.4.3';
 // Avancement : modifier ici quand une fonction change d'état.
 const MISE_A_JOUR = '1er décembre 2026';
 // Troisième valeur : estimation en minutes. Sans valeur, « Estimation à venir » et hors du total.
@@ -329,7 +329,7 @@ const FONCTIONS = [
   ['Liste « Mes objets »', 'pret'],
   ['Dernier endroit vu', 'pret'],
   ['Analyse d’une photo de la pièce', 'essai'],
-  ['Reconnaissance avec la caméra', 'essai', 30],
+  ['Reconnaissance avec la caméra', 'pret'],
   ['Application Android à installer', 'cours'],
   ['Application iPhone à installer', 'cours'],
 ];
@@ -405,7 +405,7 @@ $('echeance-lue').textContent = `d’ici ${fin}`;
 $('fin').textContent = `Fin prévue ${fin}. C’est une estimation, pas une promesse.`;
 if (travail) decompter();
 else { // plus aucune fonction estimée en cours : pas de compte à rebours à afficher
-  $('annonce').textContent = 'Recherche par photo en test. Applications Android et iPhone en cours de développement, estimation à venir.';
+  $('annonce').textContent = 'Applications Android et iPhone en cours de développement, estimation à venir.';
   $('echeance-lue').textContent = '';
   $('total').textContent = 'Aucune estimation en cours';
   $('hors-total').hidden = true;
@@ -551,6 +551,6 @@ addEventListener('hashchange', () => {
 });
 afficher();
 </script>
-<script type="module" src="objets.js?v=0.4.2"></script>
+<script type="module" src="objets.js?v=0.4.3"></script>
 </body>
 </html>

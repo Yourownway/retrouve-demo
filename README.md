@@ -1,6 +1,6 @@
 # Retrouve
 
-Application web pour retrouver un objet perdu à partir d'une photo, **en test**.
+Application web pour retrouver un objet perdu à partir d'une photo, **en cours de développement**.
 
 - **Vraies fonctions** : photo de l'objet et cadrage, liste « Mes objets », recherche avec la caméra
   ou sur une photo de la pièce, dernier endroit vu. La reconnaissance peut se tromper.
@@ -25,6 +25,7 @@ la changer à chaque publication, pour savoir quelle version est testée, ainsi 
 
 | Version | Contenu |
 |---|---|
+| 0.4.3 | Caméra validée sur un vrai téléphone, compte à rebours arrêté |
 | 0.4.2 | Compte à rebours remis, pour l'essai de la caméra sur un vrai téléphone |
 | 0.4.1 | Correction : un lieu pouvait s'enregistrer sur le mauvais objet ; exigence par défaut à 55 % |
 | 0.4.0 | Vraies fonctions : photo, liste, caméra, photo de la pièce, dernier endroit vu |
