@@ -1,7 +1,7 @@
 // Vraies fonctions : photo de l'objet, liste, caméra, photo de la pièce, dernier endroit vu.
 // Reprend retrouve/app.js, adapté aux écrans du site.
 // $, creer, icone, aller, afficher et prevenir viennent du script de index.html.
-import { chargerModele, preparerReference, chercher } from './recherche.js';
+import { chargerModele, preparerReference, chercher } from './recherche.js?v=0.4.1';
 
 const CLE_OBJETS = 'retrouve.objets';
 const CLE_EXIGENCE = 'retrouve.exigence';
@@ -75,6 +75,7 @@ function afficherListe() {
     supprimer.addEventListener('click', () => {
       if (!confirm(`Supprimer « ${objet.nom} » ?`)) return;
       objets = objets.filter((o) => o.id !== objet.id);
+      if (courant?.id === objet.id) { courant = null; trouve = null; }
       ecrire(CLE_OBJETS, objets);
       afficherListe();
       $('titre-objets').focus();
@@ -223,7 +224,8 @@ function chargerVignette(source) {
 }
 
 async function ouvrirRecherche(objet) {
-  if (courant?.id !== objet.id) { reference = null; refus = []; }
+  // Un autre objet : l'ancien résultat ne doit jamais pouvoir être confirmé sur lui.
+  if (courant?.id !== objet.id) { reference = null; refus = []; trouve = null; }
   courant = objet;
   couper();
   const monTour = tour;
@@ -242,7 +244,7 @@ async function ouvrirRecherche(objet) {
   } catch (erreur) {
     console.warn(erreur);
     if (monTour !== tour) return;
-    dire('La reconnaissance n’a pas pu se charger. Vérifiez la connexion Internet puis réessayez.');
+    dire('La reconnaissance n’a pas pu démarrer. Réessayez, ou vérifiez la connexion Internet.');
     proposerReprise('Réessayer');
     return;
   }
@@ -386,7 +388,7 @@ $('continuer-scan').addEventListener('click', () => {
 });
 
 function afficherExigence() { $('exigence-valeur').textContent = `${$('exigence').value} %`; }
-$('exigence').value = lire(CLE_EXIGENCE, 62);
+$('exigence').value = lire(CLE_EXIGENCE, 55);
 $('exigence').addEventListener('input', () => {
   afficherExigence();
   ecrire(CLE_EXIGENCE, Number($('exigence').value));

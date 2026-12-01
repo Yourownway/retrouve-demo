@@ -20,10 +20,12 @@ L'avancement se met à jour dans le tableau `FONCTIONS` de `index.html`. Si une 
 estimation en minutes, le bandeau affiche un compte à rebours vers `ECHEANCE` (à changer en même temps).
 
 La version affichée en haut de l'app vient de `VERSION` dans `index.html` :
-la changer à chaque publication, pour savoir quelle version est testée.
+la changer à chaque publication, pour savoir quelle version est testée, ainsi que les deux `?v=`
+(script dans `index.html`, import dans `objets.js`), pour ne pas mélanger d'anciens fichiers en cache.
 
 | Version | Contenu |
 |---|---|
+| 0.4.1 | Correction : un lieu pouvait s'enregistrer sur le mauvais objet ; exigence par défaut à 55 % |
 | 0.4.0 | Vraies fonctions : photo, liste, caméra, photo de la pièce, dernier endroit vu |
 | 0.3.0 | Compte à rebours en haut de tous les écrans, estimation par fonction |
 | 0.2.0 | Nouveau design, recherche à la lampe, trois objets, version affichée en haut |
